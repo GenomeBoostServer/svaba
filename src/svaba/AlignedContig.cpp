@@ -52,12 +52,12 @@ AlignedContig::AlignedContig(const SeqLib::BamRecordVector& bav, const std::set<
       size_t p = 0;
       if (!i.SecondaryFlag())
       for (auto& c : cig) {
-	for (size_t j = 0; j < c.Length(); ++j) {
-	  if (c.Type() == 'M' || c.Type() == 'I')  // consumes contig and not clip
-	    ++aligned_coverage[p];
-	  if (c.ConsumesQuery() || c.Type() == 'H') // consumes contig, move iterator
-	    ++p;
-	}
+        for (size_t j = 0; j < c.Length(); ++j) {
+          if (c.Type() == 'M' || c.Type() == 'I') // consumes contig and not clip
+            ++aligned_coverage[p];
+          if (c.ConsumesQuery() || c.Type() == 'H') // consumes contig, move iterator
+            ++p;
+        }
       }
     }
 

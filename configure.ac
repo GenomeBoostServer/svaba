@@ -7,6 +7,12 @@ AC_CONFIG_HEADER([config.h])
 AM_MAINTAINER_MODE([disable])
 ##m4_include([m4/m4_ax_openmp.m4])
 
+# Force system compilers. conda sets CC/CXX to
+# x86_64-conda-linux-gnu-{cc,g++} whose default search
+# paths exclude /usr/include (zlib.h etc.).
+CC=gcc
+CXX=g++
+
 # Checks for programs.
 AC_PROG_CXX ## test for cpp compiler
 AC_PROG_CC ## test for C compiler
@@ -45,7 +51,8 @@ AC_SUBST(AM_CXXFLAGS, "-g -Wall -Wextra $fail_on_warning -Wno-unknown-pragmas -s
 ##AC_SUBST(CXXFLAGS, "-O3")
 ##AC_SUBST(CFLAGS, "-O3")
 ##AC_SUBST(CPPFLAGS, "$CPPFLAGS $boost_include")
-AC_SUBST(LDFLAGS, "$LDFLAGS -pthread -std=c++11")
+# Do NOT use the LDFLAGS supplied by conda env (-Wl,-rpath,$CONDA_PREFIX/lib)
+AC_SUBST(LDFLAGS, "-pthread -std=c++11")
 
 # We always need to specify to link to certain libraries
 ##AC_SUBST(LIBS, "$LIBS") # libboost_regex.a libboost_filesystem.a libboost_system.a")
@@ -59,6 +66,13 @@ AC_CHECK_HEADERS([ \
 
 # Make sure the boost headers can be found
 ##AC_CHECK_HEADERS([boost/regex.hpp],[AC_SUBST(CPPFLAGS, "$CPPFLAGS -DHAVE_BOOST")],[AC_MSG_ERROR([The Boost library must be installed for SVaBA. Specify its path with the --with-boost=PATH option])])
+
+# Prevent conda/environment CPPFLAGS from leaking into
+# the build (e.g. -DNDEBUG, -O2).
+# configure checks (AC_CHECK_HEADER etc.) already ran with
+# the original environment value above.
+CPPFLAGS=""
+AC_SUBST(CPPFLAGS)
 
 AC_CONFIG_FILES([Makefile
                 SeqLib/src/Makefile

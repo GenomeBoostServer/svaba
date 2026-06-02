@@ -122,8 +122,11 @@ svaba_DEPENDENCIES = $(top_builddir)/src/SGA/SGA/libsga.a \
 	$(top_builddir)/src/SGA/SQG/libsqg.a \
 	$(top_builddir)/SeqLib/src/libseqlib.a \
 	$(top_builddir)/SeqLib/bwa/libbwa.a \
+	$(top_builddir)/SeqLib/bwa/bwashm.o \
 	$(top_builddir)/SeqLib/htslib/libhts.a \
 	$(top_builddir)/SeqLib/fermi-lite/libfml.a
+svaba_LINK = $(CXXLD) $(AM_CXXFLAGS) $(CXXFLAGS) $(svaba_LDFLAGS) \
+	$(LDFLAGS) -o $@
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -317,10 +320,12 @@ svaba_LDADD = \
 	$(top_builddir)/src/SGA/SQG/libsqg.a \
 	$(top_builddir)/SeqLib/src/libseqlib.a \
 	$(top_builddir)/SeqLib/bwa/libbwa.a \
+	$(top_builddir)/SeqLib/bwa/bwashm.o \
 	$(top_builddir)/SeqLib/htslib/libhts.a \
 	$(top_builddir)/SeqLib/fermi-lite/libfml.a \
-	-llzma -lbz2 -lz
+	-llzma -lbz2 -lz -lrt
 
+svaba_LDFLAGS = -Wl,--allow-multiple-definition
 svaba_SOURCES = run_svaba.cpp BreakPoint.cpp AlignedContig.cpp AlignmentFragment.cpp \
 		DiscordantCluster.cpp DBSnpFilter.cpp PONFilter.cpp \
 		svabaUtils.cpp svaba.cpp svabaAssemblerEngine.cpp vcf.cpp \
@@ -407,7 +412,7 @@ clean-binPROGRAMS:
 
 svaba$(EXEEXT): $(svaba_OBJECTS) $(svaba_DEPENDENCIES) $(EXTRA_svaba_DEPENDENCIES) 
 	@rm -f svaba$(EXEEXT)
-	$(AM_V_CXXLD)$(CXXLINK) $(svaba_OBJECTS) $(svaba_LDADD) $(LIBS)
+	$(AM_V_CXXLD)$(svaba_LINK) $(svaba_OBJECTS) $(svaba_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)

@@ -59,7 +59,7 @@ std::string svabaRead::Seq() const {
 }
 
 void svabaRead::SetSeq(const std::string& nseq) {
-  seq = SeqPointer<char>(strdup(nseq.c_str()));
+  seq = SeqPointer<char>(strdup(nseq.c_str()), free);
 }
 
 std::string svabaRead::SR() const {

@@ -79,7 +79,7 @@ SeqLib::GRC svabaBamWalker::readBam(std::ofstream * log) {
   int current_region = tb->m_region_idx;
 
   // store qnames of reads have read into adapter
-  std::unordered_set<uint32_t> adapter;
+  std::unordered_set<size_t> adapter;
 
   // loop the reads
   while (GetNextRecord(r)) {
@@ -87,8 +87,12 @@ SeqLib::GRC svabaBamWalker::readBam(std::ofstream * log) {
     // when we more regions, save the reads from last region
     if (tb->m_region_idx != current_region) {
       current_region = tb->m_region_idx;
-      reads.insert(reads.end(), this_reads.begin(), this_reads.end());
+      // apply adapter filter before moving to reads
+      for (auto& rr : this_reads)
+        if (!adapter.count(std::hash<std::string>{}(rr.Qname())))
+          reads.push_back(rr);
       this_reads.clear();
+      adapter.clear();
     }
 
     // check if it passed blacklist
@@ -179,7 +183,7 @@ SeqLib::GRC svabaBamWalker::readBam(std::ofstream * log) {
     pass_all = pass_all && qcpass && rule_pass;
     
     // check if has adapter
-    uint32_t hashed  = __ac_Wang_hash(__ac_X31_hash_string(r.Qname().c_str()));
+    size_t hashed = std::hash<std::string>{}(r.Qname());
     if (hasAdapter(r)) 
       adapter.insert(hashed);
     pass_all = pass_all && !adapter.count(hashed);
@@ -213,9 +217,9 @@ SeqLib::GRC svabaBamWalker::readBam(std::ofstream * log) {
       
       // in bfc addsequence, memory is copied. for all_seqs (SGA correction), copy explicitly
       if (train) {
-	if (bfc)
-	  assert(bfc->AddSequence(s.Seq().c_str(), ""/*r.Qualities().c_str()*/, s.SR().c_str())); // for BFC correciton
-	else {
+	if (bfc) {
+	  assert(bfc->AddSequence(s.Seq().c_str(), ""/*r.Qualities().c_str()*/, s.SR().c_str())); // for BFC correction
+	} else {
 	  all_seqs.push_back(strdup(s.Seq().c_str()));
 	}
       }
@@ -252,7 +256,7 @@ SeqLib::GRC svabaBamWalker::readBam(std::ofstream * log) {
   // remove the adapter reads
   svabaReadVector new_reads;
   for (auto& r : this_reads)
-    if (!adapter.count(__ac_Wang_hash(__ac_X31_hash_string(r.Qname().c_str()))))
+    if (!adapter.count(std::hash<std::string>{}(r.Qname())))
       new_reads.push_back(r);
   
   reads.insert(reads.end(), new_reads.begin(), new_reads.end());

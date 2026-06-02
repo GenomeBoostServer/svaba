@@ -142,7 +142,7 @@ using namespace SeqLib;
     //CovMapMap::iterator it = m_map.find(chr);
     //if (it == m_map.end())
     //  return 0;
-    if (chr >= (int)m_map.size())
+    if (chr < 0 || chr >= (int)m_map.size())
       return 0;
     
     //std::cerr << " MAP " << std::endl;

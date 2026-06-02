@@ -37,6 +37,7 @@ struct svabaThreadUnit {
     m_bps.clear();
     m_disc.clear();
     m_bamreads_count = 0;
+    m_disc_reads = 0;
   }
   
   bool MemoryLimit(size_t read, size_t cont) const {

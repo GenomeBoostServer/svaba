@@ -6,7 +6,8 @@ libalgorithm_a_CPPFLAGS = \
 	-I$(top_srcdir)/src/SGA/StringGraph \
 	-I$(top_srcdir)/src/SGA/SQG \
 	-I$(top_srcdir)/src/SGA/SuffixTools \
-	-I$(top_srcdir)/SeqLib
+	-I$(top_srcdir)/SeqLib \
+	-I$(top_srcdir)/SeqLib/htslib -Wno-sign-compare
 
 libalgorithm_a_SOURCES = \
         OverlapAlgorithm.h OverlapAlgorithm.cpp \

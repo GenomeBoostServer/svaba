@@ -32,8 +32,9 @@ static std::unordered_set<uint32_t> hash_avoid; // being extra careful for hash 
 void __write_to_zip_vcf(const VCFEntry& v, BGZF * f) {
   std::stringstream ss;
   ss << v << endl;
-  if (!bgzf_write(f, ss.str().c_str(), ss.str().length())) 
-    cerr << "Could not write bzipped vcf for line " << ss.str() << endl;
+  const std::string s = ss.str();
+  if (static_cast<size_t>(bgzf_write(f, s.c_str(), s.length())) != s.length())
+    cerr << "Could not write bzipped vcf for line " << s << endl;
 }
 
 // forward declare
@@ -511,12 +512,13 @@ void VCFFile::writeIndels(string basename, bool zip, bool onefile) const {
     if (!onefile) s_bg = bgzf_open(sname.c_str(), "w");
     std::stringstream indel_h;
     indel_h << indel_header << endl;
-    if (!bgzf_write(g_bg, indel_h.str().c_str(), indel_h.str().length())) {
+    const std::string indel_h_str = indel_h.str();
+    if (static_cast<size_t>(bgzf_write(g_bg, indel_h_str.c_str(), indel_h_str.length())) != indel_h_str.length()) {
       cerr << "Could not write bzipped vcf" << endl;
     }
     if (!onefile)
-      if (!bgzf_write(s_bg, indel_h.str().c_str(), indel_h.str().length())) {
-	cerr << "Could not write bzipped vcf" << endl;
+      if (static_cast<size_t>(bgzf_write(s_bg, indel_h_str.c_str(), indel_h_str.length())) != indel_h_str.length()) {
+        cerr << "Could not write bzipped vcf" << endl;
     }
   } else {
     out_g.open(gname_nz.c_str());
@@ -604,11 +606,12 @@ void VCFFile::writeSVs(std::string basename, bool zip, bool onefile) const {
       s_bg = bgzf_open(sname.c_str(), "w");
     std::stringstream sv_h;
     sv_h << sv_header << endl;
-    if (!bgzf_write(g_bg, sv_h.str().c_str(), sv_h.str().length())) {
+    const std::string sv_h_str = sv_h.str();
+    if (static_cast<size_t>(bgzf_write(g_bg, sv_h_str.c_str(), sv_h_str.length())) != sv_h_str.length()) {
       cerr << "Could not write bzipped vcf" << endl;
     }
     if (!onefile)
-      if (!bgzf_write(s_bg, sv_h.str().c_str(), sv_h.str().length())) {
+      if (static_cast<size_t>(bgzf_write(s_bg, sv_h_str.c_str(), sv_h_str.length())) != sv_h_str.length()) {
 	cerr << "Could not write bzipped vcf" << endl;
       }
   } else {

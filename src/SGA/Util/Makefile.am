@@ -1,7 +1,8 @@
 noinst_LIBRARIES = libutil.a
 
 libutil_a_CPPFLAGS = -I$(top_srcdir)/src/SGA/Bigraph \
-	             -I$(top_srcdir)/SeqLib
+	             -I$(top_srcdir)/SeqLib \
+	             -I$(top_srcdir)/SeqLib/htslib -Wno-sign-compare
 
 libutil_a_SOURCES = Util.cpp stdaln.c Alphabet.cpp Contig.cpp \
 		ReadTable.cpp ReadInfoTable.cpp SeqReader.cpp DNAString.cpp Match.cpp \

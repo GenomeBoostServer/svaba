@@ -89,6 +89,7 @@ class svabaThread {
     if (m_running == 1) {
       result = pthread_join(m_tid, NULL);
       if (result == 0) {
+	m_running = 0;
 	m_detached = 1;
       }
     }
@@ -155,17 +156,13 @@ public:
   }
  
   void* run() {
-    // Remove 1 item at a time and process it. Blocks if no items are 
-    // available to process.
-    for (int i = 0;; i++) {
-      //if (m_verbose)
-	//printf("thread %lu, loop %d - waiting for item...\n", 
-	//     (long unsigned int)self(), i);
+    // Remove 1 item at a time and process it. Blocks if no items are
+    // available to process. Exits on NULL sentinel (poison-pill).
+    for (;;) {
       T* item = (T*)m_queue.remove();
-      item->run(wu, (long unsigned)self()); 
+      if (!item) return NULL;
+      item->run(wu, (long unsigned)self());
       delete item;
-      if (m_queue.size() == 0)
-        return NULL;
     }
     return NULL;
   }

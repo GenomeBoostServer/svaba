@@ -14,7 +14,7 @@ using namespace SeqLib;
 Histogram::Histogram(const int32_t& start, const int32_t& end, const uint32_t& width)
 {
   
-  if (end >= start)
+  if (end <= start)
     throw std::invalid_argument("Histogram end must be > start");
 
   Bin bin;

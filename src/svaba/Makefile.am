@@ -21,11 +21,12 @@ svaba_LDADD = \
 	$(top_builddir)/src/SGA/SQG/libsqg.a \
 	$(top_builddir)/SeqLib/src/libseqlib.a \
 	$(top_builddir)/SeqLib/bwa/libbwa.a \
+	$(top_builddir)/SeqLib/bwa/bwashm.o \
 	$(top_builddir)/SeqLib/htslib/libhts.a \
 	$(top_builddir)/SeqLib/fermi-lite/libfml.a \
-	-llzma -lbz2 -lz
+	-llzma -lbz2 -lz -lrt
 
-##svaba_LDFLAGS = -pthread -std=c++11
+svaba_LDFLAGS = -Wl,--allow-multiple-definition
 
 svaba_SOURCES = run_svaba.cpp BreakPoint.cpp AlignedContig.cpp AlignmentFragment.cpp \
 		DiscordantCluster.cpp DBSnpFilter.cpp PONFilter.cpp \

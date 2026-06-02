@@ -276,7 +276,7 @@ BreakPoint::BreakPoint(const std::string &line, const SeqLib::BamHeader& h) {
 	case 26: confidence = val; break;
 	case 27: evidence = val; break;
 	case 28: quality = std::stoi(val); break;
-	case 29: secondary = val == "1";
+	case 29: secondary = val == "1"; break;
 	case 30: somatic_score = std::stod(val); break;
 	case 31: somatic_lod = std::stod(val); break;
 	case 32: a.LO = std::stod(val); break;
@@ -1278,7 +1278,7 @@ ReducedBreakPoint::ReducedBreakPoint(const std::string &line, const SeqLib::BamH
 	  imprecise = val == "DSCRD"; 
 	  break; 
 	case 28: quality = std::stod(val); break; //std::min((int)255,std::stoi(val)); break;
-	case 29: secondary = val == "1" ? 1 : 0;
+	case 29: secondary = val == "1" ? 1 : 0; break;
 	case 30: somatic_score = std::stod(val); break;
 	case 31: somatic_lod = std::stod(val); break;
 	case 32: true_lod = std::stod(val); break;

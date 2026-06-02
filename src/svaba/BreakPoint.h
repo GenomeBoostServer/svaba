@@ -119,14 +119,14 @@ struct ReducedBreakEnd {
    }
    ReducedBreakPoint(const std::string &line, const SeqLib::BamHeader& h);
 
-   char * ref;
-   char * alt;
-   char * cname;
-   char * evidence;
-   char * confidence;
-   char * insertion;
-   char * homology;
-   char * repeat;
+   char * ref = nullptr;
+   char * alt = nullptr;
+   char * cname = nullptr;
+   char * evidence = nullptr;
+   char * confidence = nullptr;
+   char * insertion = nullptr;
+   char * homology = nullptr;
+   char * repeat = nullptr;
 
    std::string read_names, bxtable;
 

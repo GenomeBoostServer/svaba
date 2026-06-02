@@ -6,8 +6,10 @@ libsga_a_CPPFLAGS = \
 	-I$(top_srcdir)/src/SGA/SuffixTools \
 	-I$(top_srcdir)/src/SGA/StringGraph \
 	-I$(top_srcdir)/SeqLib \
+	-I$(top_srcdir)/SeqLib/htslib \
 	-I$(top_srcdir)/src/SGA/Algorithm \
-	-I$(top_srcdir)/src/SGA/SQG 
+	-I$(top_srcdir)/src/SGA/SQG \
+	-fpermissive -Wno-sign-compare
 
 libsga_a_SOURCES = \
 ##index.cpp index.h \

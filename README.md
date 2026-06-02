@@ -2,9 +2,23 @@
 
 ## *SvABA* - Structural variation and indel analysis by assembly
 
+## Fork Notice
+
+This is a modified version of the original
+[svaba](https://github.com/walaj/svaba) by Jeremiah Wala et al.
+
+Modifications by Genome4me Incorporated are for use
+in clinical pipelines.
+
+This software is distributed under the GPL-3 license,
+same as the original.
+Original source: https://github.com/walaj/svaba
+
+---
+
 [This project was formerly "Snowman"]
 
-**License:** [GNU GPLv3][license] 
+**License:** [GNU GPLv3][license]
 
 Table of contents
 =================

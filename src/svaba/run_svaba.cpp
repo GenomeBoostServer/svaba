@@ -1191,19 +1191,18 @@ afterassembly:
     i.setRefAlt(wu.ref_genome, wu.vir_genome);
 
   // transfer local versions to thread store
-  for (const auto& a : alc)
-    if (a.hasVariant()) {
+  for (const auto& a : alc) {
+    wu.m_bamreads_count += a.NumBamReads();
+    if (a.hasVariant())
       wu.m_alc.push_back(a);
-      wu.m_bamreads_count += a.NumBamReads();
-    }
+  }
+
   for (const auto& d : dmap)
     wu.m_disc_reads += d.second.reads.size();
   
   wu.m_contigs.insert(wu.m_contigs.end(), all_contigs.begin(), all_contigs.end());
   wu.m_vir_contigs.insert(wu.m_vir_contigs.end(), all_microbial_contigs.begin(), all_microbial_contigs.end());
   wu.m_disc.insert(dmap.begin(), dmap.end());
-  for (const auto& a : alc)
-    wu.m_bamreads_count += a.NumBamReads();
   for (auto& i : bp_glob) 
     if ( i.hasMinimal() && (i.confidence != "NOLOCAL" || i.complex_local ) ) 
       wu.m_bps.push_back(i);
@@ -1276,16 +1275,22 @@ void sendThreads(SeqLib::GRC& regions_torun) {
     queue.add(item);
   }
   
+  // send NULL poison-pills so every thread unblocks and exits
+  for (int i = 0; i < opt::numThreads; ++i)
+    queue.add(NULL);
+
   // wait for the threads to finish
   for (int i = 0; i < opt::numThreads; ++i) 
     threadqueue[i]->join();
 
   // write and free remaining items stored in the thread
   pthread_mutex_lock(&snow_lock);
-  for (int i = 0; i < opt::numThreads; ++i) 
+  for (int i = 0; i < opt::numThreads; ++i) {
     WriteFilesOut(threadqueue[i]->wu); 
+    delete threadqueue[i];
+    threadqueue[i] = nullptr;
+  }
   pthread_mutex_unlock(&snow_lock);
-
 }
 
 void alignReadsToContigs(SeqLib::BWAWrapper& bw, const SeqLib::UnalignedSequenceVector& usv, 
@@ -1321,7 +1326,7 @@ void alignReadsToContigs(SeqLib::BWAWrapper& bw, const SeqLib::UnalignedSequence
     if (!i.empty())
       usv_ref.push_back({std::to_string(aa++), i, std::string()}); // name, seq, qual
   }
-  if (!usv_ref.size())
+  if (usv_ref.size())
     bw_ref.ConstructIndex(usv_ref);
   
   // set up custom alignment parameters, mean
